@@ -6,12 +6,12 @@
 #include <cstring>
 #include "main.h"
 #include "natives.h"
+#include "support.h"
 
 namespace {
 
-#define VERSION "1.0.0"
+#define VERSION "1.0.1"
 const unsigned kGame1021 = 1794606036u;
-const ULONGLONG kToastAfter = 20000, kToastFor = 7000, kFade = 400;  // ms
 
 // Air density table: heights (0, 800, 2000 m) and densities (1, 1, 0) that scale every aerodynamic force, so there is
 // no lift above 2,000 m. The last density is set to 1.
@@ -120,18 +120,6 @@ void release() {
     }
 }
 
-// Banner at the top of the screen: fades in, stays, fades out. t is the time since it appeared (ms).
-void toast(ULONGLONG t) {
-    const ULONGLONG edge = t < kFade ? t : kToastFor - t < kFade ? kToastFor - t : kFade;
-    const float k = float(edge) / float(kFade);
-    const auto tint = [k](uint32_t rgb, uint32_t alpha) { return rgb << 8 | uint32_t(alpha * k); };
-    const float w = 0.205f, h = 0.058f, x = 0.5f - w / 2, y = 0.03f + 0.012f * k;  // slides down as it appears
-    drawRect(x, y, w, h, tint(0x12101C, 232));
-    drawRect(x, y, w, 0.003f, tint(0xFF4FA3, 255));
-    drawText("ViceUnbound " VERSION " loaded", 0.5f, y + 0.012f, 0.018f, tint(0xFFFFFF, 255), 1);
-    drawText("Support me on https://ko-fi.com/phkisnice", 0.5f, y + 0.035f, 0.0135f, tint(0x8FE3FF, 255), 1);
-}
-
 void scriptMain() {
     g_image = static_cast<uint8_t*>(getGameBase());
     if (!g_image || !supported()) {
@@ -144,7 +132,7 @@ void scriptMain() {
     patch(kTopRva, kNoCeiling);
     patch(kBoundsRva, kZero);
     log("ready " VERSION ": no altitude limit, no map limit");
-    const ULONGLONG start = GetTickCount64();
+    support::join("ViceUnbound", VERSION);
     ULONGLONG held = 0;
     for (;;) {
         const ULONGLONG now = GetTickCount64();
@@ -152,9 +140,7 @@ void scriptMain() {
             held = now;
             holdCeiling();
         }
-        const ULONGLONG up = now - start - kToastAfter;  // unsigned: wraps to a huge value until the delay has passed
-        const bool showing = up < kToastFor;
-        if (showing) toast(up);
+        const bool showing = support::tick();
         WAIT(showing ? 0 : 500);  // every frame while the banner is drawn
     }
 }

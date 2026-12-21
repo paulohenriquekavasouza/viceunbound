@@ -26,8 +26,7 @@ ViceUnbound is free. If you'd like to support its development, you can donate on
 ## Install
 
 1. Copy `ViceUnbound.asi` into your port's `mods` folder, next to `ViceHook.dll`.
-2. Start the game. `ViceHook.log` shows a `[ViceUnbound] ready 1.0.0: no altitude limit, no map limit` line, and a
-   banner with the version appears at the top of the screen 20 seconds later.
+2. Start the game. `ViceHook.log` shows a `[ViceUnbound] ready 1.0.1: no altitude limit, no map limit` line.
 
 There are no keys or settings. To update, close the game and replace the old `ViceUnbound.asi` with the new one. To
 uninstall, close the game and delete the file.
